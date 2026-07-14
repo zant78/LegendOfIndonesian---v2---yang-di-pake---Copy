@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legenda Indonesia - Deck Builder</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="main-nav">
+            <div class="logo-orb">LoI</div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="home-screen">🏠<span class="nav-label">HOME</span></li>
+                <li class="nav-item" data-target="play-screen">⚔️<span class="nav-label">PLAY</span></li>
+                <li class="nav-item" data-target="collection-screen">🃏<span class="nav-label">COLLECTION</span></li>
+                <li class="nav-item" data-target="reward-screen">🎁<span class="nav-label">REWARDS</span></li>
+            </ul>
+        </nav>
+
+        <main class="content-area">
+            <section id="home-screen" class="tab-content active">
+                <div class="page-header">
+                    <h1 class="gold-text" style="font-size: 4em; text-shadow: 0 0 20px #f1c40f;">LEGEND OF INDONESIA</h1>
+                    <p class="sub-text">Pertarungan Kartu Legendaris Nusantara</p>
+                </div>
+            </section>
+
+            <section id="play-screen" class="tab-content">
+                <div class="centered-ui">
+                    <h2 class="gold-text">ARENA PERTANDINGAN</h2>
+                    <div class="mode-container">
+                        <div class="mode-card active"><h3>RANKED</h3><p>Lawan Pemain Lain</p></div>
+                        <div class="mode-card locked"><h3>VS A.I.</h3><p>Latihan Dasar</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="collection-screen" class="tab-content">
+                <div class="collection-header" style="padding: 20px;">
+                    <h2 class="gold-text">KOLEKSI DECK SAYA</h2>
+                    <div id="saved-decks-container" class="lor-deck-grid"></div>
+                    <hr style="border-color: #444; margin: 20px 0;">
+                </div>
+
+                <div class="deck-builder-layout">
+                    <aside class="sidebar-left">
+                        <div class="group-box">
+                            <label>WILAYAH</label>
+                            <button class="filter-btn active" data-value="all">Semua Wilayah</button>
+                            <button class="filter-btn" data-value="Jawa Barat">Jawa Barat</button>
+                            <button class="filter-btn" data-value="Jawa Tengah">Jawa Tengah</button>
+                            <button class="filter-btn" data-value="Jawa Timur">Jawa Timur</button>
+                            <button class="filter-btn" data-value="Sumatera">Sumatera</button>
+                        </div>
+                        <div class="group-box">
+                            <label>NAMA DECK BARU</label>
+                            <input type="text" id="deck-name-input" placeholder="Nama deck...">
+                            <button id="save-deck-btn" class="btn-main">💾 SIMPAN KE KOLEKSI</button>
+                            <button id="clear-draft-btn" class="btn-alt">RESET LIST</button>
+                        </div>
+                    </aside>
+                    <div class="main-library">
+                        <div id="card-library-grid" class="card-grid"></div>
+                    </div>
+                    <aside class="sidebar-right">
+                        <div class="editor-header">
+                            <h3>DECK SAYA</h3>
+                            <div id="card-count-text" class="badge-count">0 / 30</div>
+                        </div>
+                        <div id="draft-list-container" class="deck-list-rows"></div>
+                    </aside>
+                </div>
+            </section>
+
+            <section id="reward-screen" class="tab-content">
+                <div class="centered-ui">
+                    <h2 class="gold-text">HADIAH WILAYAH</h2>
+                </div>
+            </section>
+        </main>
+
+        <!-- Audio Controls -->
+        <div class="audio-controls" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px;">
+            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3" style="width: 80px; align-self: center; cursor: pointer;">
+            <button id="btn-mute" class="btn-alt" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; font-size: 1.2em;">🔊</button>
+            <button id="btn-next-song" class="btn-alt" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; font-size: 1.2em;">⏭️</button>
+        </div>
+    </div>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

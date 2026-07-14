@@ -1,0 +1,906 @@
+:root { 
+    --gold: #c8aa6e; 
+    --gold-bright: #f0e6d2;
+    --dark-bg: #0a0a0c;
+    --panel-bg: #1e2328;
+    --blue-accent: #0ac8b9;
+    --border: #3c3c41;
+}
+
+body { margin: 0; background-color: #0a0a0c; color: #f0e6d2; font-family: 'Segoe UI', serif; height: 100vh; overflow: hidden; position: relative; }
+
+/* Animasi Background Menu */
+body.show-home-bg::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+    background-image: url('../assets/images/home-bg.jpeg'); background-repeat: no-repeat;
+    background-position: center center; background-size: 100% 100%; animation: bgBreathe 20s infinite alternate ease-in-out; pointer-events: none;
+}
+@keyframes bgBreathe { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+body.show-home-bg::after {
+    content: ""; position: absolute; top: 0; left: 0; width: 300%; height: 100%; z-index: -1;
+    background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.03) 20%, rgba(0,0,0,0) 40%, rgba(255,255,255,0.05) 60%, rgba(0,0,0,0) 80%);
+    pointer-events: none; animation: fogFlow 60s linear infinite;
+}
+@keyframes fogFlow { 0% { transform: translateX(-66%); } 100% { transform: translateX(0%); } }
+
+.particle { position: absolute; border-radius: 50%; pointer-events: none; animation: floatUp linear forwards; z-index: -1; }
+@keyframes floatUp { 0% { transform: translateY(0) scale(0.5); opacity: 0; } 20% { opacity: 0.6; } 80% { opacity: 0.4; } 100% { transform: translateY(-110vh) scale(1.5); opacity: 0; } }
+
+.app-container { display: flex; height: 100vh; position: relative; z-index: 1; }
+
+/* NAVIGATION */
+.main-nav { width: 90px; background: #010a13; border-right: 2px solid var(--gold); display: flex; flex-direction: column; align-items: center; box-shadow: 5px 0 15px rgba(0,0,0,0.5); position: relative; z-index: 200; }
+.logo-orb { padding: 30px 0; color: var(--gold); font-weight: bold; font-size: 24px; text-shadow: 0 0 10px var(--gold); }
+.nav-item { padding: 25px 0; width: 100%; text-align: center; cursor: pointer; filter: grayscale(1); opacity: 0.6; transition: 0.3s; }
+.nav-item.active { filter: grayscale(0); opacity: 1; background: linear-gradient(90deg, rgba(200,170,110,0.2) 0%, transparent 100%); border-left: 4px solid var(--gold); }
+.nav-label { display: block; font-size: 10px; margin-top: 8px; color: var(--gold); letter-spacing: 1px; }
+
+/* CONTENT */
+.tab-content { display: none; height: 100%; padding: 50px; box-sizing: border-box; overflow-y: auto; width: calc(100vw - 90px); position: relative; z-index: 1; }
+.tab-content.active { display: block; animation: fadeIn 0.5s; }
+#play-screen { padding: 0; overflow: hidden; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.gold-text { color: var(--gold); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+.sub-text { color: #888; margin-top: 0; margin-bottom: 30px; }
+
+/* DECK BOX HOME */
+.lor-deck-grid { display: flex; gap: 30px; flex-wrap: wrap; }
+.deck-box-lor { width: 200px; height: 300px; border: 2px solid var(--gold); border-radius: 4px; background: linear-gradient(to bottom, #1e2328, #010a13); position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 20px rgba(0,0,0,0.8); }
+.deck-box-lor:hover { transform: translateY(-10px); box-shadow: 0 0 20px rgba(200,170,110,0.4); border-color: var(--gold-bright); }
+.box-name { color: var(--gold-bright); font-weight: bold; text-align: center; font-size: 14px; letter-spacing: 1px; }
+.box-qty { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.8); border: 1px solid var(--gold); padding: 2px 6px; font-size: 11px; color: var(--gold); }
+
+/* BUILDER LAYOUT */
+.deck-builder-layout { display: grid; grid-template-columns: 240px 1fr 300px; gap: 20px; height: 100%; }
+.sidebar-left, .sidebar-right { background: rgba(1, 10, 19, 0.8); padding: 20px; border: 1px solid var(--border); border-radius: 4px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; }
+
+.card-node { background: #1e2328; border: 1px solid var(--border); cursor: pointer; transition: 0.2s; position: relative; padding: 0; height: 180px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.card-node:hover { border-color: var(--gold); background: #2a3035; }
+.card-node.is-champion { border: 2px solid #f1c40f; box-shadow: 0 0 10px rgba(241, 196, 15, 0.3); }
+.card-node-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: transform 0.3s, opacity 0.3s; z-index: 0; }
+.card-node:hover .card-node-img { transform: scale(1.1); opacity: 0.8; }
+.card-node .card-desc { position: relative; z-index: 1; padding: 10px; background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.6) 80%, transparent); text-shadow: 0 1px 3px black; }
+.card-node-stats { position: absolute; bottom: 45px; left: 0; width: 100%; display: flex; justify-content: space-between; padding: 0 8px; box-sizing: border-box; z-index: 5; }
+.stat-icon { width: 20px; height: 20px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 11px; color: white; text-shadow: 0 1px 2px black; box-shadow: 0 2px 4px rgba(0,0,0,0.8); border: 1px solid rgba(255,255,255,0.5); }
+.stat-icon.atk { background: #e67e22; }
+.stat-icon.hp { background: #e74c3c; }
+.card-node-desc-overlay { position: absolute; bottom: 40px; left: 0; width: 100%; height: 60px; display: flex; align-items: flex-end; justify-content: center; padding: 5px 10px 25px 10px; box-sizing: border-box; text-align: center; font-size: 8px; line-height: 1.1; color: #ecf0f1; text-shadow: 1px 1px 2px black; background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 80%, transparent 100%); z-index: 2; pointer-events: none; }
+.card-node.no-image { background: linear-gradient(135deg, #2c3e50, #1a1a1a); }
+.card-node.no-image .card-desc { background: transparent; }
+.mana-bubble { background: #0596ff; width: 22px; height: 22px; border-radius: 50%; text-align: center; font-size: 12px; line-height: 22px; border: 1px solid white; position: absolute; top: 8px; left: 8px; z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+.qty-badge { position: absolute; top: 8px; right: 8px; background: var(--gold); color: black; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 11px; z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+
+input { width: 100%; padding: 12px; margin: 15px 0; background: #010a13; border: 1px solid var(--gold); color: white; }
+.btn-main { background: var(--gold); color: #010a13; border: none; padding: 12px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.3s; }
+.btn-main:hover { background: var(--gold-bright); }
+.btn-del { position: absolute; top: 10px; left: 10px; background: #822; color: white; border: none; padding: 3px 7px; font-size: 9px; cursor: pointer; }
+.deck-row { display: flex; justify-content: space-between; padding: 10px; background: #1e2328; margin-bottom: 5px; border-left: 3px solid var(--gold); }
+.btn-upgrade { position: absolute; top: 5px; right: 5px; background: #27ae60; border: 1px solid #fff; border-radius: 50%; width: 24px; height: 24px; color: white; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; box-shadow: 0 2px 5px rgba(0,0,0,0.5); }
+.btn-upgrade:hover { transform: scale(1.1); background: #2ecc71; }
+
+/* TAMPILAN KARTU & EFEK ZOOM */
+.card { background: #1e2328; border: 2px solid var(--gold); border-radius: 6px; width: 220px; height: 320px; flex-shrink: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+.card:hover { transform: translateY(-5px); z-index: 5; box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+.card-art { width: 100%; height: 140px; background: #151515; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
+.card-art img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.5s ease; }
+.card-body { padding: 8px 10px; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.card-title { margin: 0 0 5px 0; font-size: 13px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; }
+.card-badges { margin-bottom: 5px; }
+.card-description { font-size: 10px; color: #bdc3c7; line-height: 1.3; overflow-y: auto; flex-grow: 1; padding-right: 2px; scrollbar-width: thin; scrollbar-color: var(--gold) rgba(0,0,0,0.3); }
+.card-description::-webkit-scrollbar { width: 3px; }
+.card-description::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+.card-description::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+.card-art-fallback { width: 100%; height: 100%; background: linear-gradient(135deg, #2c3e50, #000); display: flex; justify-content: center; align-items: center; color: #7f8c8d; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 12px; text-align: center; padding: 10px; box-sizing: border-box; }
+.card-stats { display: flex; justify-content: space-between; padding: 5px; background: #151515; border-top: 1px solid var(--border); }
+.stat-box { width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 16px; color: white; border-radius: 4px; }
+.stat-box.atk { background: #e67e22; border: 1px solid #d35400; }
+.stat-box.hp { background: #e74c3c; border: 1px solid #c0392b; }
+.card-faction-icon { position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; z-index: 4; filter: drop-shadow(0 0 2px black); }
+.card-faction-icon img { width: 100%; height: 100%; object-fit: contain; }
+.card:hover .card-art img { transform: scale(1.2); }
+
+/* Mematikan efek zoom gambar karakter di dalam kartu HANYA saat berada di Batch dan Combat Zone */
+.board-row .card:hover .card-art img,
+.combat-zone .card:hover .card-art img { transform: scale(1); }
+
+/* --- EFEK KHUSUS KARTU --- */
+.card.card-champion { border-color: #f1c40f; box-shadow: 0 0 15px rgba(241, 196, 15, 0.2); }
+.champ-shimmer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(120deg, transparent 30%, rgba(255, 215, 0, 0.2) 45%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 215, 0, 0.2) 55%, transparent 70%); background-size: 200% 100%; animation: shimmerMove 4s infinite linear; pointer-events: none; z-index: 10; mix-blend-mode: overlay; }
+@keyframes shimmerMove { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.effect-champion { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, transparent 40%, rgba(255, 215, 0, 0.8) 50%, transparent 60%); background-size: 300% 300%; animation: flashGold 3s infinite; pointer-events: none; z-index: 15; mix-blend-mode: screen; }
+@keyframes flashGold { 0% { background-position: 100% 100%; } 20% { background-position: 0% 0%; } 100% { background-position: 0% 0%; } }
+.effect-epic { position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-shadow: inset 0 0 20px #9b59b6; animation: pulsePurple 2s infinite alternate; pointer-events: none; z-index: 15; }
+@keyframes pulsePurple { 0% { box-shadow: inset 0 0 10px #8e44ad, 0 0 5px #8e44ad; } 100% { box-shadow: inset 0 0 30px #d2b4de, 0 0 15px #9b59b6; } }
+.effect-rare { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 2px solid transparent; border-image: linear-gradient(to bottom right, #3498db, #85c1e9, #3498db) 1; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: borderRotate 4s linear infinite; pointer-events: none; z-index: 15; }
+.effect-rare::after { content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(52, 152, 219, 0.2) 10%, transparent 10.5%) 0 0/ 20px 20px; animation: sparkleMove 10s linear infinite; pointer-events: none; }
+@keyframes sparkleMove { from { transform: translateY(0); } to { transform: translateY(20px); } }
+
+/* --- EFEK BARRIER --- */
+.barrier-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border: 3px solid #3498db; border-radius: 6px; pointer-events: none; z-index: 25;
+    background: 
+        linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(52, 152, 219, 0.1) 40%, transparent 100%),
+        radial-gradient(circle at center, transparent 40%, rgba(52, 152, 219, 0.3) 100%);
+    box-shadow: inset 0 0 20px rgba(52, 152, 219, 0.6), 0 0 15px rgba(52, 152, 219, 0.8);
+    animation: pulseBarrier 1.2s infinite alternate ease-in-out;
+}
+.barrier-effect::before {
+    content: "🛡️"; position: absolute; top: 10px; right: 10px;
+    font-size: 24px; filter: drop-shadow(0 0 10px #3498db);
+    animation: floatBarrier 2s infinite ease-in-out;
+}
+@keyframes pulseBarrier { 0% { opacity: 0.6; box-shadow: inset 0 0 10px rgba(52,152,219,0.4), 0 0 10px rgba(52,152,219,0.5); } 100% { opacity: 1; box-shadow: inset 0 0 30px rgba(52,152,219,0.8), 0 0 25px rgba(52,152,219,1); } }
+@keyframes floatBarrier { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* --- EFEK SANTUN --- */
+.santun-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 6px; pointer-events: none; z-index: 24;
+    background: radial-gradient(circle at top center, rgba(52, 152, 219, 0.4) 0%, transparent 60%);
+    box-shadow: inset 0 0 15px rgba(52, 152, 219, 0.5), 0 0 10px rgba(52, 152, 219, 0.5);
+    display: flex; justify-content: center; align-items: flex-start; padding-top: 15px;
+    animation: pulseSantun 2s infinite alternate ease-in-out;
+}
+.santun-effect::before {
+    content: "🙏"; font-size: 32px; filter: drop-shadow(0 0 15px #3498db) drop-shadow(0 2px 5px rgba(0,0,0,1));
+    animation: floatSantun 3s infinite ease-in-out;
+}
+@keyframes pulseSantun { 0% { opacity: 0.6; box-shadow: inset 0 0 10px rgba(52,152,219,0.3), 0 0 5px rgba(52,152,219,0.3); } 100% { opacity: 1; box-shadow: inset 0 0 30px rgba(52,152,219,0.7), 0 0 20px rgba(52,152,219,0.8); } }
+@keyframes floatSantun { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+
+/* --- EFEK GOTONG ROYONG --- */
+.gotong-royong-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 6px; pointer-events: none; z-index: 24;
+    background: radial-gradient(circle at bottom center, rgba(46, 204, 113, 0.4) 0%, transparent 60%);
+    box-shadow: inset 0 0 15px rgba(46, 204, 113, 0.5), 0 0 10px rgba(46, 204, 113, 0.5);
+    display: flex; justify-content: center; align-items: flex-end; padding-bottom: 60px;
+    animation: pulseGotong 2.5s infinite alternate ease-in-out;
+}
+.gotong-royong-effect::before {
+    content: "👥"; font-size: 32px; filter: drop-shadow(0 0 15px #2ecc71) drop-shadow(0 2px 5px rgba(0,0,0,1));
+    animation: floatGotong 3.5s infinite ease-in-out;
+}
+@keyframes pulseGotong { 0% { opacity: 0.6; box-shadow: inset 0 0 10px rgba(46,204,113,0.3), 0 0 5px rgba(46,204,113,0.3); } 100% { opacity: 1; box-shadow: inset 0 0 30px rgba(46,204,113,0.7), 0 0 20px rgba(46,204,113,0.8); } }
+@keyframes floatGotong { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-4px); } }
+
+/* --- EFEK TOUGH (KUNING) --- */
+.tough-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 6px; pointer-events: none; z-index: 24;
+    background: radial-gradient(circle at bottom left, rgba(241, 196, 15, 0.4) 0%, transparent 50%);
+    box-shadow: inset 5px -5px 15px rgba(241, 196, 15, 0.3);
+    display: flex; justify-content: flex-start; align-items: flex-end; padding: 15px;
+    animation: pulseTough 2.5s infinite alternate ease-in-out;
+}
+.tough-effect::before {
+    content: "🛡️"; font-size: 28px; filter: drop-shadow(0 0 10px #f1c40f) drop-shadow(0 2px 5px rgba(0,0,0,1));
+    animation: floatTough 3s infinite ease-in-out;
+}
+@keyframes pulseTough { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+@keyframes floatTough { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-2px); } }
+
+/* --- EFEK FEARSOME (MERAH) --- */
+.fearsome-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 6px; pointer-events: none; z-index: 24;
+    background: radial-gradient(circle at top right, rgba(231, 76, 60, 0.5) 0%, transparent 50%);
+    box-shadow: inset -5px 5px 15px rgba(231, 76, 60, 0.3);
+    display: flex; justify-content: flex-end; align-items: flex-start; padding: 15px;
+    animation: pulseFearsome 2s infinite alternate ease-in-out;
+}
+.fearsome-effect::before {
+    content: "💀"; font-size: 28px; filter: drop-shadow(0 0 10px #e74c3c) drop-shadow(0 2px 5px rgba(0,0,0,1));
+    animation: beatFearsome 1.5s infinite ease-in-out;
+}
+@keyframes pulseFearsome { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+@keyframes beatFearsome { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+/* --- EFEK ELUSIVE (UNGU) --- */
+.elusive-effect {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    border-radius: 6px; pointer-events: none; z-index: 23; /* Sedikit di bawah yg lain */
+    background: radial-gradient(circle at center, rgba(155, 89, 182, 0.3) 0%, transparent 60%);
+    box-shadow: inset 0 0 15px rgba(155, 89, 182, 0.4);
+    display: flex; justify-content: center; align-items: center;
+    animation: pulseElusive 3s infinite alternate ease-in-out;
+}
+.elusive-effect::before {
+    content: "💨"; font-size: 40px; color: #9b59b6;
+    filter: drop-shadow(0 0 10px #d2b4de);
+    animation: swirlElusive 5s infinite linear;
+    opacity: 0.7;
+}
+@keyframes pulseElusive { 0% { opacity: 0.4; } 100% { opacity: 0.8; } }
+@keyframes swirlElusive { 0% { transform: translateY(10px) rotate(0deg); } 25% { transform: translateY(-5px) rotate(15deg); } 50% { transform: translateY(5px) rotate(-10deg); } 75% { transform: translateY(-10px) rotate(5deg); } 100% { transform: translateY(10px) rotate(0deg); } }
+
+/* --- EFEK SUPPORT (AKTIF DI COMBAT ZONE) --- */
+.card.is-supporting::before {
+    content: '';
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at center right, rgba(241, 196, 15, 0.5) 0%, transparent 60%);
+    pointer-events: none; z-index: 25;
+    animation: pulseSupport 1.5s infinite alternate;
+}
+.card.is-supporting::after {
+    content: '💖';
+    position: absolute; top: 50%; right: 15px;
+    transform: translateY(-50%); font-size: 32px; color: #f1c40f;
+    text-shadow: 0 0 15px #f1c40f, 0 0 25px white;
+    z-index: 30;
+    animation: pulseSupportHeart 1.2s infinite ease-in-out;
+}
+@keyframes pulseSupport { 0% { opacity: 0.7; } 100% { opacity: 1; } }
+@keyframes pulseSupportHeart { 0%, 100% { transform: translateY(-50%) scale(1); opacity: 0.8; } 50% { transform: translateY(-50%) scale(1.2); opacity: 1; } }
+
+/* --- PREVIEW OVERLAY --- */
+.card-preview-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 20000; display: flex; justify-content: center; align-items: center; backdrop-filter: blur(5px); animation: fadeIn 0.2s; }
+.preview-content { transform: scale(1.5); }
+.preview-content .card { box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+.full-art-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 30000; display: flex; justify-content: center; align-items: center; cursor: zoom-out; animation: fadeIn 0.3s; }
+.full-art-overlay img { max-width: 95%; max-height: 95%; box-shadow: 0 0 50px black; border: 2px solid var(--gold); object-fit: contain; }
+
+/* --- ROGUE MODE STYLES --- */
+.rogue-map-container { display: flex; flex-direction: column; align-items: center; height: 100%; width: 100%; color: white; animation: mapEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.rogue-header { width: 100%; text-align: center; padding: 20px; background: rgba(0,0,0,0.5); border-bottom: 1px solid var(--gold); }
+.rogue-stats { display: flex; gap: 20px; justify-content: center; font-size: 1.2em; margin-bottom: 10px; }
+.rogue-nodes { display: flex; flex-direction: column; align-items: center; margin-top: 50px; gap: 10px; }
+.map-stage { display: flex; gap: 40px; justify-content: center; width: 100%; position: relative; }
+.map-node { width: 80px; height: 80px; border-radius: 50%; background: #1e2328; border: 3px solid #555; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; transition: 0.3s; position: relative; font-size: 2em; }
+.map-node.active { border-color: var(--gold); box-shadow: 0 0 20px var(--gold); transform: scale(1.1); }
+.map-node.completed { border-color: #2ecc71; opacity: 0.5; filter: grayscale(1); }
+.map-node.locked { opacity: 0.3; pointer-events: none; }
+.node-name { font-size: 10px; position: absolute; bottom: -20px; width: 150px; text-align: center; }
+.node-indicator { position: absolute; top: -25px; background: var(--gold); color: black; font-size: 10px; padding: 2px 5px; border-radius: 4px; font-weight: bold; }
+.map-path { width: 4px; height: 40px; background: #555; }
+.rogue-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 5000; display: flex; justify-content: center; align-items: center; }
+.rogue-selection-box { text-align: center; width: 90%; max-width: 1000px; }
+.rogue-options { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+.rogue-option-card { transform: scale(0.9); cursor: pointer; transition: 0.3s; border: 3px solid transparent; border-radius: 8px; }
+.rogue-option-card:hover { transform: scale(1); border-color: var(--gold); }
+.rogue-option-power { width: 200px; height: 250px; background: #1e2328; border: 2px solid var(--blue-accent); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; transition: 0.3s; color: white; }
+.rogue-option-power:hover { transform: translateY(-10px); background: #2c3e50; box-shadow: 0 0 20px var(--blue-accent); }
+.rogue-option-power h3 { color: var(--blue-accent); margin-top: 0; }
+.boss-aura { box-shadow: 0 0 40px 10px rgba(192, 57, 43, 0.6) !important; border: 2px solid #c0392b !important; animation: bossPulse 2s infinite alternate; }
+@keyframes bossPulse { 0% { box-shadow: 0 0 30px 5px rgba(192, 57, 43, 0.4); } 100% { box-shadow: 0 0 60px 20px rgba(192, 57, 43, 0.8); } }
+@keyframes mapEnter { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+/* --- PLAY MODE SELECTION OVERLAY --- */
+#mode-selection-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark-bg); z-index: 100; display: flex; justify-content: center; align-items: center; animation: fadeIn 0.5s; }
+.mode-selection-container { display: flex; gap: 40px; justify-content: center; align-items: center; height: 100%; width: 100%; }
+.mode-card { width: 300px; height: 450px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; overflow: hidden; text-align: center; flex-shrink: 0; }
+.mode-card:hover { transform: translateY(-10px); border-color: var(--gold-bright) !important; box-shadow: 0 0 30px rgba(241, 196, 15, 0.3) !important; }
+.mode-card:hover h2 { color: var(--gold-bright) !important; }
+.mode-icon { font-size: 80px; margin-bottom: 20px; }
+.mode-card h2 { margin: 0; font-size: 24px; letter-spacing: 2px; transition: color 0.3s; }
+.mode-card p { color: #bdc3c7; padding: 0 20px; margin-top: 10px; }
+.mode-button { margin-top: 20px; padding: 10px 20px; font-weight: bold; border-radius: 20px; }
+.mode-card.standard { background: linear-gradient(135deg, var(--panel-bg), var(--dark-bg)); border: 2px solid var(--gold); }
+.mode-card.standard .mode-icon { filter: drop-shadow(0 0 10px var(--gold)); }
+.mode-card.standard h2 { color: var(--gold); }
+.mode-card.standard .mode-button { background: var(--gold); color: #000; }
+.mode-card.rogue { background: linear-gradient(135deg, #2c3e50, var(--dark-bg)); border: 2px solid var(--blue-accent); }
+.mode-card.rogue .mode-icon { filter: drop-shadow(0 0 10px var(--blue-accent)); }
+.mode-card.rogue h2 { color: var(--blue-accent); }
+.mode-card.rogue .mode-button { background: var(--blue-accent); color: #fff; }
+
+/* --- ROGUE CHAMPION SELECTION --- */
+.rogue-select-container { width: 90%; max-width: 1200px; height: 90%; display: flex; flex-direction: column; align-items: center; animation: fadeIn 0.5s; }
+.rogue-champ-grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; overflow-y: auto; padding: 20px; width: 100%; }
+.rogue-champ-card { width: 280px; background: #1e2328; border: 2px solid #444; border-radius: 10px; overflow: hidden; cursor: pointer; transition: 0.3s; display: flex; flex-direction: column; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+.rogue-champ-card:hover { transform: translateY(-10px); border-color: var(--gold); box-shadow: 0 0 25px rgba(200, 170, 110, 0.4); }
+.champ-img-container { width: 100%; height: 200px; background: #000; position: relative; }
+.champ-img-container img { width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform 0.5s; }
+.rogue-champ-card:hover .champ-img-container img { transform: scale(1.1); }
+.champ-info { padding: 15px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; }
+.champ-info h3 { margin: 0; color: var(--gold); font-size: 1.4em; }
+.champ-title { color: #7f8c8d; font-size: 0.9em; margin-bottom: 10px; font-style: italic; }
+.champ-desc { font-size: 0.85em; color: #bdc3c7; line-height: 1.4; flex-grow: 1; margin-bottom: 15px; }
+.champ-meta { display: flex; justify-content: space-between; font-size: 0.8em; font-weight: bold; }
+.difficulty { padding: 2px 8px; border-radius: 4px; color: #000; }
+.difficulty.easy { background: #2ecc71; }
+.difficulty.medium { background: #f1c40f; }
+.difficulty.hard { background: #e74c3c; }
+.region-tag { color: var(--blue-accent); text-transform: uppercase; }
+.btn-back-mode { margin-top: 20px; padding: 10px 30px; background: transparent; border: 1px solid #7f8c8d; color: #7f8c8d; cursor: pointer; transition: 0.3s; }
+.btn-back-mode:hover { border-color: white; color: white; }
+
+@keyframes cardFlip { 0% { transform: rotateY(0deg) scale(1); filter: brightness(1); } 50% { transform: rotateY(90deg) scale(1.15); filter: brightness(1.5); box-shadow: 0 0 30px #f1c40f; } 100% { transform: rotateY(0deg) scale(1); filter: brightness(1); } }
+.card.transform-active { animation: cardFlip 0.8s cubic-bezier(0.4, 0.0, 0.2, 1); z-index: 100 !important; }
+
+/* ==========================================================================
+   BATTLE MODE & CSS NATIVE GRID LAYOUT (FIXED!)
+   ========================================================================== */
+body.in-battle .main-nav { display: none; }
+body.in-battle .tab-content { padding: 0; width: 100vw; height: 100vh; overflow: hidden; max-width: 100%; }
+
+/* --- AUDIO CONTROLS (DIPINDAHKAN KE KANAN ATAS) --- */
+/* Menggunakan !important untuk menimpa style inline bawaan di HTML */
+body.in-battle .audio-controls {
+    top: 2vh !important;
+    bottom: auto !important;
+    right: 2vw !important;
+    flex-direction: row-reverse; /* Putar urutan icon agar volume di pojok */
+    z-index: 1000;
+}
+
+/* Bungkus luar untuk memastikan game selalu di tengah */
+.game-wrapper {
+    width: 100vw; height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    background-color: #0a0a0c;
+}
+
+/* Kontainer utama grid 3 kolom */
+.game-board-native {
+    width: 100%; height: 100%;
+    display: grid;
+    grid-template-columns: 15% 70% 15%;
+    background: radial-gradient(circle at center, #1a222a 0%, #050a0f 100%);
+    box-sizing: border-box; overflow: hidden; position: relative;
+}
+
+/* --- KIRI: NEXUS & HP --- */
+.board-zone-left {
+    grid-column: 1; display: flex; flex-direction: column;
+    justify-content: space-around; align-items: center;
+    background: #0a0e12; border-right: 2px solid var(--gold);
+    padding: 10vh 0; box-shadow: 10px 0 30px rgba(0,0,0,0.5); z-index: 10;
+}
+
+.nexus-panel {
+    width: 10vh; height: 10vh; border-radius: 50%;
+    display: flex; justify-content: center; align-items: center;
+    color: white; font-weight: bold; font-size: 3.5vh;
+    background: #111; border: 4px solid var(--gold);
+    box-shadow: inset 0 0 15px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.8);
+    position: relative;
+}
+.nexus-panel.red { border-color: #e74c3c; box-shadow: 0 0 25px rgba(231, 76, 60, 0.4); }
+.nexus-panel.blue { border-color: #3498db; box-shadow: 0 0 25px rgba(52, 152, 219, 0.4); }
+.nexus-hp { z-index: 2; text-shadow: 0 2px 5px black; }
+
+/* Animasi saat Nexus Terkena Damage */
+.nexus-damage-anim {
+    animation: nexusDamagePulse 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes nexusDamagePulse {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(0.7); filter: brightness(2) drop-shadow(0 0 20px #e74c3c); }
+    100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* --- TENGAH: ARENA & BENCH --- */
+.board-zone-center {
+    grid-column: 2; display: flex; flex-direction: column;
+    justify-content: space-between; position: relative; padding: 0;
+}
+
+/* Garis Tengah pembatas area Bot dan Player */
+.board-zone-center::after { display: none; } /* Dinonaktifkan, dipindah ke dalam Combat Zone */
+
+.board-side { flex-grow: 1; display: flex; flex-direction: column; position: relative; }
+.bot-side { align-items: center; justify-content: flex-end; padding-bottom: 0; }
+.player-side { align-items: center; justify-content: flex-start; padding-top: 0; }
+
+/* --- KARTU BATCH / BENCH AREA --- */
+.board-row { 
+    display: flex; gap: 5px; flex: 1; width: 100%; justify-content: center; align-items: center; position: relative; 
+    background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('../assets/images/bacth kartu.jpg');
+    background-size: 100% 100%, 100% 100%; background-position: center, center; background-repeat: no-repeat, no-repeat;
+    margin: 0; box-shadow: inset 0 0 15px rgba(0,0,0,0.7);
+    transition: box-shadow 0.3s;
+}
+.board-row .card { transform-origin: center center !important; transform: scale(0.35) !important; margin: -104px -71px !important; transition: all 0.3s ease; }
+.board-row .card:hover { transform: scale(0.35) !important; margin: -104px -71px !important; z-index: 100; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.6) !important; }
+
+/* --- PAPAN PERTARUNGAN (COMBAT ZONE) --- */
+.combat-zone {
+    height: 50vh; min-height: 50vh; max-height: 50vh; flex-shrink: 0; border: 2px dashed rgba(200, 170, 110, 0.4); width: 100%; box-sizing: border-box;
+    display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 15px;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('../assets/images/arena bertarung.jpg');
+    background-size: 100% 100%, 100% 100%; background-position: center, center; background-repeat: no-repeat, no-repeat;
+    box-shadow: inset 0 0 3vh rgba(0,0,0,0.7); z-index: 40;
+    position: relative; transition: border-color 0.3s, box-shadow 0.3s;
+}
+.combat-zone.drag-over { border-color: var(--gold); box-shadow: inset 0 0 6vh rgba(200, 170, 110, 0.6); }
+
+.combat-row { display: flex; flex: 1; width: 100%; justify-content: center; align-items: center; gap: 0; }
+.combat-divider { width: 100%; height: 2px; background: linear-gradient(90deg, transparent, rgba(200,170,110,0.6), transparent); }
+
+/* Mengatur Kartu Arena agar Paskan di Garis Tengah (Emas) - DIPERBARUI */
+.combat-pair { 
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between; 
+    align-items: center; 
+    height: 100%; 
+    min-height: 280px; 
+    gap: 10px; 
+}
+.combat-top { padding-bottom: 2vh !important; justify-content: center !important; align-items: flex-end !important; flex: 1 !important; }
+.combat-bottom { padding-top: 2vh !important; justify-content: center !important; align-items: flex-start !important; flex: 1 !important; }
+
+.combat-zone .card { transform-origin: center center !important; transform: scale(0.35) !important; margin: -104px -71px !important; transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(0,0,0,0.6); }
+.combat-zone .card:hover { transform: scale(0.35) !important; margin: -104px -71px !important; z-index: 100; box-shadow: 0 5px 15px rgba(241, 196, 15, 0.6) !important; }
+
+.bot-card-back { background: repeating-linear-gradient(45deg, #1e2328, #1e2328 10px, #2c3e50 10px, #2c3e50 20px) !important; border: 2px solid #c8aa6e !important; border-radius: 6px !important; }
+
+/* --- KANAN: MANA & PASS --- */
+.board-zone-right {
+    grid-column: 3; display: flex; flex-direction: column;
+    justify-content: space-around; align-items: center;
+    background: #0a0e12; border-left: 2px solid var(--gold);
+    padding: 10vh 0; box-shadow: -10px 0 30px rgba(0,0,0,0.5); z-index: 10;
+}
+
+.mana-stats-box {
+    background: #111; border: 2px solid var(--gold); border-radius: 1.5vh;
+    padding: 1.5vh 3vh; text-align: center; color: white;
+    font-size: 2.5vh; font-weight: bold; box-shadow: 0 0.5vh 1.5vh rgba(0,0,0,0.5);
+}
+
+.lor-spell-pips { display: flex; gap: 1vh; justify-content: center; margin: 1vh 0; }
+.pip { width: 1.5vh; height: 1.5vh; border-radius: 50%; background: #222; border: 2px solid #888; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8); transition: 0.3s; }
+.pip.active { background: #9b59b6; border-color: #d2b4de; box-shadow: 0 0 10px #9b59b6; }
+
+.btn-pass-custom {
+    width: 16vh; height: 16vh; border-radius: 50%;
+    background: radial-gradient(circle, #0055ff, #001144);
+    border: 0.5vh solid var(--gold); color: white; font-weight: bold; font-size: 3vh;
+    cursor: pointer; box-shadow: inset 0 0 2vh rgba(0,0,0,0.8), 0 0 3vh rgba(0, 85, 255, 0.5);
+    transition: 0.2s; outline: none; z-index: 20;
+}
+.btn-pass-custom:hover { transform: scale(1.05); filter: brightness(1.2); }
+.btn-pass-custom.attack-mode { background: radial-gradient(circle, #e74c3c, #800000); box-shadow: inset 0 0 2vh rgba(0,0,0,0.8), 0 0 3vh rgba(231, 76, 60, 0.5); }
+.btn-pass-custom:disabled { background: radial-gradient(circle, #555, #222); border-color: #777; cursor: not-allowed; transform: scale(0.95); box-shadow: none; }
+
+/* ==========================================================================
+   TANGAN PELANGI (RAINBOW CURVE) & ANIMASI HOVER
+   ========================================================================== */
+
+/* --- Player Hand (Default: Kecil Melengkung di Kanan Bawah) --- */
+#player-hand {
+    position: absolute;
+    right: 2vw;
+    bottom: 2vh;
+    left: auto;
+    width: 15vw;
+    height: 20vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: auto;
+    z-index: 100;
+}
+
+#player-hand .card {
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: bottom center; 
+    transform: scale(0.3) translateY(var(--y, 0)) rotate(var(--rot, 0deg)) !important;
+    margin: 0 -77px !important;
+    cursor: pointer;
+    width: 220px !important; 
+    height: 320px !important;
+}
+
+/* Expanded Player Hand (Saat Mouse Mendekat / Terekspansi) */
+#player-hand:hover {
+    right: 50%;
+    bottom: 6vh;
+    width: 50vw;
+    transform: translateX(50%);
+}
+
+#player-hand:hover .card {
+    transform: scale(0.65) translateY(var(--y, 0)) rotate(var(--rot, 0deg)) !important;
+    margin: 0 -2.5vw !important;
+}
+
+#player-hand:hover .card:hover {
+    transform: scale(0.9) translateY(-5vh) rotate(0deg) !important; 
+    z-index: 120 !important; box-shadow: 0 2vh 4vh rgba(0,0,0,0.9); 
+}
+
+/* Saat spell di-drag, buat tangan jadi transparan dan tidak bisa diklik */
+#player-hand.casting-spell {
+    opacity: 0.3;
+    z-index: 50; /* Di bawah kartu yang di-drag */
+    pointer-events: none; /* PENTING: Agar bisa klik/drop ke board di belakangnya */
+}
+
+/* --- Bot Hand (Atas, Terbalik) --- */
+#bot-hand { 
+    position: absolute; 
+    top: 2vh; 
+    left: 50%; 
+    width: 50vw; 
+    transform: translateX(-50%); 
+    display: flex; 
+    justify-content: center; 
+    height: 20vh; 
+    z-index: 100; 
+    pointer-events: none;
+    align-items: flex-start;
+}
+#bot-hand .card { 
+    transition: 0.3s;
+    transform-origin: top center; 
+    transform: scale(0.4) translateY(var(--y, 0)) rotate(var(--rot, 0deg)) !important; 
+    margin: 0 -66px !important;
+    width: 220px !important; 
+    height: 320px !important;
+}
+
+/* --- TUMPUKAN DECK --- */
+/* Dipindahkan ke kiri bawah dan atas sesuai instruksi */
+.lor-deck { 
+    position: absolute; width: 10vh; height: 14vh; 
+    z-index: 5; border-radius: 0.5vh; box-shadow: 0 1vh 2vh rgba(0,0,0,0.8);
+    background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('../assets/images/deck kartu.jpg') center/cover no-repeat;
+    border: 0.3vh solid var(--gold); 
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.lor-deck:hover {
+    transform: scale(1.1);
+}
+.deck-counter {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3vh; font-weight: bold; color: white;
+    text-shadow: 0 0 1vh black, 0 0 2vh black;
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none;
+}
+.lor-deck:hover .deck-counter {
+    opacity: 1;
+}
+
+.bot-deck-pos { top: 2vh; left: 2vw; }      /* Deck bot di kiri atas */
+.player-deck-pos { bottom: 2vh; left: 2vw; } /* Deck player di kiri bawah */
+
+/* --- INDIKATOR MISC --- */
+.round-indicator { position: absolute; bottom: 2vh; right: 2vh; color: white; font-weight: bold; font-size: 2vh; text-shadow: 2px 2px 4px black; z-index: 100; }
+.attack-order-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: #e74c3c; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 14px; border: 2px solid white; z-index: 20; box-shadow: 0 5px 10px rgba(0,0,0,0.5); }
+.flying-card { position: fixed; width: 220px; height: 320px; z-index: 9999; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: none; transform-origin: top left; }
+.flying-card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s; }
+.flying-card.flipped .flying-card-inner { transform: rotateY(180deg); }
+.card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-face.front { transform: rotateY(180deg); }
+.card-face.back {
+    background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('../assets/images/deck kartu.jpg') center/cover no-repeat;
+    border: 2px solid var(--gold);
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.card.dragging { opacity: 0.5; transform: scale(0.9) !important; }
+.board-row.drag-over { 
+    box-shadow: inset 0 0 5vh rgba(200, 170, 110, 0.6);
+}
+.card.target-highlight { box-shadow: 0 0 2vh #e74c3c; transform: scale(1.05) !important; z-index: 10; }
+.combat-zone.drag-over { background: rgba(231, 76, 60, 0.2); border-color: #e74c3c; }
+.thinking-dots { width: 1vh; height: 1vh; background-color: #fff; border-radius: 50%; display: inline-block; animation: thinkingBounce 1.4s infinite ease-in-out both; margin: 0 0.5vh; }
+.thinking-dots:nth-child(1) { animation-delay: -0.32s; } .thinking-dots:nth-child(2) { animation-delay: -0.16s; }
+@keyframes thinkingBounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+/* --- EFEK ANGKA DAMAGE MELAYANG --- */
+.vfx-damage-text {
+    position: absolute;
+    color: #ff3333;
+    font-weight: bold;
+    font-size: 40px;
+    text-shadow: 0 0 10px #000, 0 0 20px #000, 2px 2px 0px #000;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+    animation: damagePop 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+@keyframes damagePop {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -100%) scale(1.5); opacity: 1; }
+    80% { transform: translate(-50%, -150%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -200%) scale(0.8); opacity: 0; }
+}
+
+/* --- EFEK TUBRUKAN KARTU (CLASH IMPACT) --- */
+.vfx-clash-impact {
+    position: fixed;
+    width: 100px; height: 100px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(241, 196, 15, 0.5) 40%, transparent 70%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    pointer-events: none; z-index: 15000;
+    animation: clashImpactAnim 0.3s ease-out forwards;
+}
+@keyframes clashImpactAnim {
+    0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+}
+.recoil-effect {
+    animation: recoilAnim 0.3s ease-out;
+}
+@keyframes recoilAnim { 0% { transform: scale(1); } 50% { transform: scale(0.95) translate(0, 5px); } 100% { transform: scale(1); } }
+
+/* --- SCREEN SHAKE EFFECTS --- */
+.shake-effect {
+    animation: screenShake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+.shake-hard-effect {
+    animation: screenShakeHard 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes screenShake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+@keyframes screenShakeHard {
+    10%, 90% { transform: translate3d(-5px, 5px, 0) rotate(-1deg); }
+    20%, 80% { transform: translate3d(10px, -5px, 0) rotate(2deg); }
+    30%, 50%, 70% { transform: translate3d(-15px, 10px, 0) rotate(-3deg); }
+    40%, 60% { transform: translate3d(15px, -10px, 0) rotate(3deg); }
+}
+
+/* --- EFEK FLASH MERAH (DAMAGE NEXUS) --- */
+.vfx-screen-flash-red {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, transparent 30%, rgba(231, 76, 60, 0.4) 80%, rgba(192, 57, 43, 0.8) 100%);
+    pointer-events: none;
+    z-index: 25000;
+    animation: flashRedFade 0.5s ease-out forwards;
+}
+@keyframes flashRedFade { 0% { opacity: 0.8; } 100% { opacity: 0; } }
+
+/* --- EFEK FLASH BIRU (HEAL NEXUS) --- */
+.vfx-screen-flash-blue {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, transparent 30%, rgba(52, 152, 219, 0.3) 80%, rgba(41, 128, 185, 0.7) 100%);
+    pointer-events: none;
+    z-index: 25000;
+    animation: flashBlueFade 0.5s ease-out forwards;
+}
+@keyframes flashBlueFade { 0% { opacity: 0.8; } 100% { opacity: 0; } }
+
+/* --- EFEK LIFESTEAL --- */
+.vfx-lifesteal-particle {
+    position: fixed;
+    font-size: 24px;
+    pointer-events: none;
+    z-index: 15500;
+    filter: drop-shadow(0 0 10px #2ecc71) drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    margin-top: -12px; margin-left: -12px;
+}
+
+/* --- EFEK RANTAI (CHALLENGER) --- */
+.vfx-chain-link {
+    position: fixed;
+    height: 24px;
+    background-image: 
+        linear-gradient(transparent 40%, #2c3e50 40%, #7f8c8d 50%, #2c3e50 60%, transparent 60%), 
+        radial-gradient(circle at center, transparent 25%, #7f8c8d 30%, #2c3e50 45%, transparent 50%);
+    background-size: 30px 24px;
+    background-repeat: repeat-x;
+    transform-origin: left center;
+    z-index: 10500;
+    pointer-events: none;
+    margin-top: -12px;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,0.8));
+    transition: width 0.15s ease-out, opacity 0.3s ease-in;
+}
+
+/* --- EFEK RALLY BANNER --- */
+.vfx-rally-banner {
+    position: fixed;
+    transform: translateY(-50%);
+    background: linear-gradient(90deg, var(--gold), #e67e22);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px 8px 8px 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: bold;
+    font-size: 24px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    border: 2px solid var(--gold-bright);
+    box-shadow: 0 5px 20px rgba(230, 126, 34, 0.5);
+    z-index: 20000;
+    animation: rallyBannerSlideIn 2.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+.rally-icon { font-size: 32px; filter: drop-shadow(0 0 5px black); }
+@keyframes rallyBannerSlideIn { 0% { transform: translateY(-50%) translateX(-100px); opacity: 0; } 20% { transform: translateY(-50%) translateX(0); opacity: 1; } 80% { transform: translateY(-50%) translateX(0); opacity: 1; } 100% { transform: translateY(-50%) translateX(50px); opacity: 0; } }
+
+/* --- EFEK CLASH (SILANG PEDANG) --- */
+.vfx-clash-effect {
+    position: fixed;
+    font-size: 80px;
+    z-index: 15000;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 0;
+    animation: clashPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    filter: drop-shadow(0 0 20px #e74c3c) drop-shadow(0 0 10px #f1c40f);
+}
+
+@keyframes clashPop {
+    0% { transform: translate(-50%, -50%) scale(0.5) rotate(-45deg); opacity: 0; }
+    30% { transform: translate(-50%, -50%) scale(1.5) rotate(0deg); opacity: 1; }
+    70% { transform: translate(-50%, -50%) scale(1.2) rotate(10deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(2) rotate(20deg); opacity: 0; }
+}
+
+/* --- EFEK MULLIGAN OVERLAY --- */
+#mulligan-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px);
+    z-index: 30000; display: flex; justify-content: center; align-items: center;
+    transition: opacity 0.5s ease;
+}
+.mulligan-container {
+    display: flex; flex-direction: column; align-items: center;
+}
+.mulligan-cards {
+    display: flex; gap: 30px; justify-content: center; align-items: center;
+}
+.mulligan-card-wrapper {
+    position: relative; cursor: pointer; transition: transform 0.3s;
+}
+.mulligan-card-wrapper:hover {
+    transform: translateY(-10px);
+}
+.mulligan-card-wrapper.replace .card {
+    filter: grayscale(1) brightness(0.4);
+}
+.mulligan-replace-badge {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+    background: rgba(231, 76, 60, 0.9); color: white; font-weight: bold; font-size: 32px; letter-spacing: 2px;
+    padding: 10px 20px; border-radius: 8px; border: 3px solid white; box-shadow: 0 0 20px rgba(231, 76, 60, 0.8);
+    pointer-events: none; opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.mulligan-card-wrapper.replace .mulligan-replace-badge {
+    transform: translate(-50%, -50%) scale(1) rotate(-15deg); opacity: 1;
+}
+
+/* --- EFEK END GAME (VICTORY / DEFEAT) --- */
+#endgame-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.95) 100%);
+    backdrop-filter: blur(8px); z-index: 40000;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    opacity: 0; animation: fadeInEndGame 0.5s forwards; transition: opacity 0.5s ease;
+}
+@keyframes fadeInEndGame { to { opacity: 1; } }
+
+.endgame-title {
+    font-size: 8vw; font-weight: bold; text-transform: uppercase; letter-spacing: 15px; margin: 0;
+    transform: scale(0.1); opacity: 0; animation: popInTitle 0.8s 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+@keyframes popInTitle { to { transform: scale(1); opacity: 1; } }
+.endgame-title.victory { color: #f1c40f; text-shadow: 0 0 30px #f39c12, 0 10px 30px rgba(0,0,0,0.8); }
+.endgame-title.defeat { color: #e74c3c; text-shadow: 0 0 30px #c0392b, 0 10px 30px rgba(0,0,0,0.8); }
+
+.endgame-xp {
+    font-size: 2.5rem; font-weight: bold; margin: 20px 0 50px 0; text-shadow: 0 2px 5px black;
+    opacity: 0; transform: translateY(20px); animation: fadeInXP 0.8s 1.2s forwards;
+}
+@keyframes fadeInXP { to { opacity: 1; transform: translateY(0); } }
+
+.btn-continue {
+    padding: 15px 50px; font-size: 1.5rem; font-weight: bold; border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-bright)); color: #000;
+    border: 2px solid #fff; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 20px rgba(200, 170, 110, 0.4);
+    opacity: 0; transform: translateY(20px); animation: fadeInXP 0.8s 2s forwards;
+}
+.btn-continue:hover { transform: scale(1.1); box-shadow: 0 10px 30px rgba(200, 170, 110, 0.8); }
+
+/* --- EFEK CARD DEATH (HANCUR / TERBAKAR) --- */
+.vfx-card-shard {
+    position: fixed;
+    background: linear-gradient(135deg, #4a4a4a, #1a1a1a);
+    border: 1px solid #666;
+    pointer-events: none;
+    z-index: 10000;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); /* Bentuk heksagon */
+}
+
+/* --- EFEK PERUBAHAN STAT KARTU --- */
+.stat-flash-damage { animation: statFlashDamage 0.4s ease-out; }
+@keyframes statFlashDamage { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); background-color: #c0392b; box-shadow: 0 0 15px #e74c3c; } }
+
+.stat-flash-buff { animation: statFlashBuff 0.4s ease-out; }
+@keyframes statFlashBuff { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); background-color: #27ae60; box-shadow: 0 0 15px #2ecc71; } }
+
+.vfx-stat-change-text {
+    position: fixed;
+    font-weight: bold;
+    font-size: 24px;
+    text-shadow: 0 1px 3px black;
+    pointer-events: none;
+    z-index: 11000;
+    transform: translate(-50%, -50%);
+    animation: statChangePop 1s ease-out forwards;
+}
+@keyframes statChangePop {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -200%) scale(1.2); opacity: 0; }
+}
+
+/* --- EFEK SPELL CAST PARTICLE --- */
+.vfx-spell-particle {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 12000;
+    box-shadow: 0 0 8px currentColor, 0 0 4px white;
+}
+
+
+/* --- EFEK DOUBLE ATTACK (TEBASAN MERAH) --- */
+.vfx-double-slash {
+    position: fixed;
+    width: 150px; height: 150px;
+    pointer-events: none; z-index: 16000;
+    transform: translate(-50%, -50%);
+}
+.vfx-double-slash::before, .vfx-double-slash::after {
+    content: ''; position: absolute;
+    background: linear-gradient(90deg, transparent, #ff0000, #e74c3c, transparent);
+    height: 12px; width: 0; top: 50%; left: 50%;
+    box-shadow: 0 0 20px #ff0000, 0 0 10px white;
+    border-radius: 50%;
+}
+.vfx-double-slash::before {
+    transform: translate(-50%, -50%) rotate(45deg); animation: slashAnim 0.25s ease-out forwards;
+}
+.vfx-double-slash::after {
+    transform: translate(-50%, -50%) rotate(-45deg); animation: slashAnim 0.25s ease-out 0.15s forwards;
+}
+@keyframes slashAnim { 0% { width: 0; opacity: 1; } 50% { width: 180px; opacity: 1; } 100% { width: 180px; opacity: 0; } }
+
+/* --- EFEK VISUAL NOVEL / DIALOG --- */
+#vn-dialogue-box {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 50000;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 5vh; animation: fadeIn 0.3s;
+}
+.dialogue-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: pointer;
+    background: rgba(0,0,0,0.3);
+}
+.dialogue-container {
+    position: relative; width: 80vw; max-width: 900px;
+    background: linear-gradient(135deg, rgba(30,35,40,0.95), rgba(10,10,12,0.95));
+    border: 2px solid var(--gold); border-radius: 8px;
+    display: flex; align-items: center; padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(200,170,110,0.2);
+    z-index: 2; transform: translateY(20px); animation: slideUpDialog 0.4s ease forwards;
+}
+@keyframes slideUpDialog { to { transform: translateY(0); } }
+.dialogue-avatar {
+    width: 120px; height: 120px; object-fit: cover; object-position: top;
+    border-radius: 8px; border: 2px solid var(--gold); margin-right: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5); background: #000;
+}
+.dialogue-content { flex: 1; }
+.dialogue-name {
+    color: var(--gold-bright); margin: 0 0 10px 0; font-size: 1.5em; letter-spacing: 2px;
+    text-shadow: 0 2px 4px black; text-transform: uppercase;
+}
+.dialogue-text {
+    color: white; font-size: 1.2em; line-height: 1.5; margin: 0; text-shadow: 0 1px 2px black; font-style: italic;
+}
+.dialogue-hint {
+    display: block; margin-top: 15px; color: #7f8c8d; animation: pulseHint 1.5s infinite;
+}
+@keyframes pulseHint { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
